@@ -54,9 +54,7 @@ gobuster dir -u http://192.168.56.102 -w /usr/share/wordlists/dirb/common.txt
 
 ## 4. Game Begins
 
-- **Command/Action:** Navigated to http://192.168.56.102 in Firefox to inspect the initial web interface and challenge prompt
-
-http://192.168.56.102
+- **Command/Action:** Navigated to http://192.168.56.102 in Firefox to inspect the initial web interface and challenge prompt http://192.168.56.102
 
 Upon visiting the page in Firefox, a message indicating the start of the challenge was displayed.
 
