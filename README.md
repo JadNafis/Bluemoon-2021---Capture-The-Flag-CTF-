@@ -12,6 +12,22 @@ A comprehensive technical write-up detailing the enumeration, vulnerability disc
 
 ---
 
+
+## Penetration Testing Methodology
+
+This assessment followed a structured six-phase boot2root penetration testing methodology:
+
+1. **Host Discovery (Reconnaissance):** Identify live hosts on the `192.168.56.0/24` subnet and confirm the target IP (`192.168.56.102`).
+2. **Port & Service Scanning:** Enumerate open TCP ports, running services, and version banners using Nmap (`-sC -sV`).
+3. **Service & Web Enumeration:** Brute-force hidden web paths with Gobuster, inspect HTML source code and web pages for clues, and retrieve exposed credential files (`information.txt` and `p_lists.txt`) from FTP.
+4. **Exploitation & Initial Access:** Perform a targeted SSH credential attack using Hydra against user `robin` and establish an interactive SSH shell.
+5. **Privilege Escalation:** Enumerate local `sudo` permissions (`sudo -l`) to pivot from `robin` to `jerry` via `feedback.sh`, then abuse `jerry`'s `docker` group membership with an Alpine container and `chroot` to escalate to `root`.
+6. **Post-Exploitation & Proof of Compromise:** Verify `uid=0(root)` privileges (`id`) and capture `/root/root.txt`.
+
+---
+
+## Reconnaissance / Host Discovery
+
 ## 1. Finding Target IP
 
 - **Command/Action:** Scanned the local host-only subnet (`192.168.56.0/24`) from Kali Linux to identify active hosts and locate the BlueMoon target machine on the network.
@@ -22,6 +38,8 @@ A comprehensive technical write-up detailing the enumeration, vulnerability disc
 - **Significance:** Locking in `192.168.56.102` ensures all subsequent Nmap, Gobuster, FTP, and SSH actions target the correct machine.
 
 ---
+
+## Port & Service Scanning
 
 ## 2. Nmap Scan
 
@@ -37,6 +55,8 @@ nmap -sC -sV 192.168.56.102
 - **Significance:** Mapping active services highlights HTTP (80) for web/directory enumeration, FTP (21) for exposed files, and SSH (22) for remote shell access once credentials are found.
 
 ---
+
+## Service & Web Enumeration
 
 ## 3. Enumeration
 
@@ -137,6 +157,9 @@ This information was used to attempt authentication on the system.
 
 
 ---
+
+## Exploitation / Initial Access
+
 ## 10. Test the Password using Hydra
  
 - **Command/Action:** Ran Hydra against SSH (ssh://192.168.56.102, port 22) with username robin, password list p_lists.txt, and 4 parallel threads (-t 4)
@@ -148,6 +171,8 @@ hydra -l robin -P p_lists.txt -t 4 ssh://192.168.56.102
 
 - **Findings:** Targeted SSH (port 22) because SSH was open on the target and we had a valid username (robin) plus a candidate wordlist (p_lists.txt), successfully finding the valid password
 - **Significance:** Recovers working SSH credentials for robin, enabling remote shell access to the machine.
+
+---
 
 
 ## 11. Log in as Robin
@@ -163,6 +188,8 @@ Using the discovered credentials, access to the system was obtained as the user 
 
 
 ---
+
+## Privilege Escalation
 
 ## 12. Privilege Escalation to Jerry
 
@@ -204,6 +231,7 @@ This command mounts the host filesystem into the container.
 
 ---
 
+## Post-Exploitation / Proof of Compromise
 
 ## 14. Root Flag
 
