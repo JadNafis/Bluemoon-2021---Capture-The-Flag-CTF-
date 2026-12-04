@@ -14,45 +14,47 @@ A comprehensive technical write-up detailing the enumeration, vulnerability disc
 
 ## 1. Finding Target IP
 
-The first step was to identify the target machine on the network.
+- **Command/Action:** Scanned the local host-only subnet (`192.168.56.0/24`) from Kali Linux to identify active hosts and locate the BlueMoon target machine on the network.
 
 <img width="650" height="191" alt="Screenshot 2026-11-04 121729" src="https://github.com/user-attachments/assets/517f6409-24c6-4105-b7ac-f38d607488e8" />
 
-
-This revealed the IP address of the Bluemoon machine.
+- **Findings:** Confirmed the active target IP address as **`192.168.56.102`** 
+- **Significance:** Locking in `192.168.56.102` ensures all subsequent Nmap, Gobuster, FTP, and SSH actions target the correct machine.
 
 ---
 
 ## 2. Nmap Scan
 
-A network scan was performed using Nmap to identify open ports and services.
+- **Command/Action:** Ran Nmap with `-sC` (default NSE scripts) and `-sV` (service and version detection) against `192.168.56.102` to discover open TCP ports and service banners.
 
 ```
-nmap -sC -sV 192.168.56.101
+nmap -sC -sV 192.168.56.102
 ```
 
 <img width="770" height="356" alt="Screenshot 2026-11-04 122012" src="https://github.com/user-attachments/assets/d8864cff-c93b-453f-add8-2824feb9aa82" />
 
-This provided useful information about available services for further enumeration.
+- **Findings:** Identified open ports and running services on 192.168.56.102.
+- **Significance:** Mapping active services highlights HTTP (80) for web/directory enumeration, FTP (21) for exposed files, and SSH (22) for remote shell access once credentials are found.
 
 ---
 
 ## 3. Enumeration
 
-Initial enumeration of the web server was performed using Gobuster to discover hidden directories.
+- **Command/Action:** Ran Gobuster in dir mode against http://192.168.56.102 using /usr/share/wordlists/dirb/common.txt to uncover hidden web directories and files.
 
 ```
-gobuster dir -u http://192.168.56.101 -w /usr/share/wordlists/dirb/common.txt
+gobuster dir -u http://192.168.56.102 -w /usr/share/wordlists/dirb/common.txt
 ```
 <img width="695" height="417" alt="Screenshot 2026-11-04 122356" src="https://github.com/user-attachments/assets/40c207c2-2500-4b54-bc20-460bf1c97657" />
 
-This revealed several directories that could contain useful information for further exploitation.
+- **Findings:** Discovered accessible directories/paths on http://192.168.56.102
+- **Significance:** These discovered paths reveal entry points and additional pages on the web application that are not immediately obvious from the default root page.
 
 ---
 
 ## 4. Game Begins
 
-The target web application was accessed using a browser:
+- **Command/Action:** Navigated to http://192.168.56.102 in Firefox to inspect the initial web interface and challenge prompt
 
 http://192.168.56.102
 
@@ -60,34 +62,37 @@ Upon visiting the page in Firefox, a message indicating the start of the challen
 
 <img width="913" height="782" alt="Screenshot 2026-11-04 122544" src="https://github.com/user-attachments/assets/dffa1266-5ffe-45c3-b7a9-e8b8924f3a6b" />
 
-This confirmed that the web application is the primary entry point and further analysis was required.
+- **Findings:** The landing page displayed the challenge start message (Are You Ready to Play with Me......!).
+- **Significance:** Confirms the web application is live and serves as a starting point for inspecting source code and navigating to challenge pages.
 
 ---
 
 ## 5. Source Code Inspection
 
-The page source code was inspected to uncover hidden information.
+- **Command/Action:** Viewed the page source code in the browser (Ctrl+U / Developer Tools) to check for HTML comments, hidden clues, scripts, or references to other resources.
 
 <img width="877" height="405" alt="Screenshot 2026-11-04 122814" src="https://github.com/user-attachments/assets/9637e25a-678f-4124-97ff-bd6f7a5229f7" />
 
 
-This revealed useful hints that guided further exploitation.
+- **Findings:** This revealed useful hints that guided further exploitation.
+- **Significance:** Significance: Exposes author hints embedded in the HTML source that guide further enumeration instead of guessing paths randomly.
 
 ---
 
 ## 6. Bluemoon Page
 
-Further navigation led to the Bluemoon page.
+- **Command/Action:** Accessed the Bluemoon page in the web application and examined its text, clues, and links.
 
 <img width="910" height="862" alt="Screenshot 2026-11-04 124153" src="https://github.com/user-attachments/assets/81cae811-bc2c-4d99-b7b1-d07ec2e87be0" />
 
-This page provided additional context for the challenge.
+- **Findings:** This page provided additional context for the challenge.
+- **Significance:** Significance: Connects the web clues directly to FTP enumeration and credential discovery on the target host.
 
 ---
 
 ## 7. FTP Enumeration
 
-During further enumeration, the FTP service was accessed to look for useful files.
+- **Command/Action:** Connected to the FTP service on 192.168.56.102
 
 Inside the FTP server, two files were discovered:
 - `information.txt`
@@ -101,22 +106,27 @@ From these files:
 - `information.txt` revealed the username
 - `p_lists.txt` contained a list of possible passwords
 
-This information was used for authentication attempts in the next steps.
+- **Findings:** Accessed the FTP server and found two files: information.txt and p_lists.txt.
+- **Significance:** Retrieving these files from FTP supplies account/user clues (information.txt) and candidate passwords (p_lists.txt) needed for authentication testing.
 
 ---
 
 ## 8. Username Discovery
 
-From the FTP files, a valid username was identified: **robin**.
+- **Command/Action:** Inspected the contents of information.txt using cat to identify a valid account username.
+
 
 <img width="857" height="135" alt="Screenshot 2026-11-04 160959" src="https://github.com/user-attachments/assets/02cf88c0-bc1b-4dba-b62e-ec8450f695ab" />
 
 
-This username was later used together with the password list for login attempts.
+- **Findings:** Identified the username robin
+- **Significance:** Having a confirmed username (robin) allows focused password testing against a real user account.
 
 ---
 
 ## 9. Credential Discovery
+
+- **Command/Action:** Examined p_lists.txt using cat to review the candidate passwords available for brute-force testing.
 
 During enumeration, a password list was discovered that contained possible credentials.
 
@@ -124,28 +134,41 @@ This information was used to attempt authentication on the system.
 
 <img width="805" height="560" alt="Screenshot 2026-11-04 161125" src="https://github.com/user-attachments/assets/44d6aa71-0b0d-4cb0-b9e0-125bdfa88fda" />
 
+- **Findings:** Confirmed p_lists.txt contains candidate passwords
+- **Significance:** Provides a targeted password list to pair with username robin against the open SSH service on port 22
+
 
 ---
 ## 10. Test the Password using Hydra
  
-Using the username discovered in 'information.txt' and the potential password list extracted from 'p_lists.txt', we performed targeted authentication against the HTTP login endpoint.
+- **Command/Action:** Ran Hydra against SSH (ssh://192.168.56.102, port 22) with username robin, password list p_lists.txt, and 4 parallel threads (-t 4)
 
 ```
 hydra -l robin -P p_lists.txt -t 4 ssh://192.168.56.102
 ```
 <img width="867" height="352" alt="Screenshot 2026-11-04 161555" src="https://github.com/user-attachments/assets/dd23642e-6659-4038-adbd-1b3a194c3b01" />
 
+- **Findings:** Targeted SSH (port 22) because SSH was open on the target and we had a valid username (robin) plus a candidate wordlist (p_lists.txt), successfully finding the valid password
+- **Significance:** Recovers working SSH credentials for robin, enabling remote shell access to the machine.
 
-## 11. Login as Robin
+
+## 11. Log in as Robin
+
+- **Command/Action:** Connected over SSH to 192.168.56.102 as robin using the discovered password and verified the shell identity with whoami and id.
 
 Using the discovered credentials, access to the system was obtained as the user **robin**.
 
 <img width="647" height="267" alt="image" src="https://github.com/user-attachments/assets/3094dce1-8456-450a-a0fe-56d8d13bb473" />
 
+- **Findings:** Confirmed interactive shell access as user robin.
+- **Significance:** Establishes an initial foothold on BlueMoon so local privilege escalation checks (sudo -l, file/group inspection) can be performed.
+
 
 ---
 
 ## 12. Privilege Escalation to Jerry
+
+- **Command/Action:** Checked sudo permissions (sudo -l) and executed /home/robin/project/feedback.sh as user jerry (sudo -u jerry /home/robin/project/feedback.sh).
 
 Further analysis revealed a script (`feedback.sh`) that could be executed with elevated permissions.
 
@@ -157,10 +180,15 @@ This allowed command execution as the user **jerry**.
 
 <img width="837" height="250" alt="image" src="https://github.com/user-attachments/assets/10723419-84dd-406c-a1b2-00a0732a1b52" />
 
+- **Findings:** Verified robin could run /home/robin/project/feedback.sh as jerry and obtained command/shell execution as jerry
+- **Significance:**  Pivoting to jerry allows checking jerry's privileges and group memberships, revealing access to the docker group.
+
 
 ---
 
 ## 13. Docker Privilege Escalation
+
+- **Command/Action:** Checked jerry's groups (id / groups), confirmed membership in the docker group, and ran an Alpine container mounting the host root filesystem (/) at /mnt with chroot /mnt sh.
 
 The user **jerry** was found to belong to the **docker group**, which allows interaction with Docker containers.
 
@@ -172,11 +200,16 @@ This command mounts the host filesystem into the container.
 
 <img width="903" height="152" alt="image" src="https://github.com/user-attachments/assets/e71da216-df25-4a4f-9717-2c03c94210b5" />
 
+- **Findings:** Confirmed jerry belongs to the docker group and entered a chroot shell on /mnt with root access to the host filesystem.
+- **Significance:** Mounting / inside a container under docker group access bypasses normal user restrictions and grants full host-level root control.
+
 
 ---
 
 
 ## 14. Root Flag
+
+- **Command/Action:** Verified root identity using id and read /root/root.txt inside the escalated shell.
 
 Finally, the root flag was retrieved:
 
@@ -186,6 +219,8 @@ cat root.txt
 
 <img width="907" height="872" alt="Screenshot 2026-11-04 152942" src="https://github.com/user-attachments/assets/d5c3474e-c587-4a85-84f4-59d782a2314b" />
 
+- **Findings:** Confirmed uid=0(root) and retrieved the root flag.
+- **Significance:** Proves full root compromise and completes the BlueMoon: 2021 boot2root challenge.
 
 
 This confirms **full root access** to the machine.
