@@ -93,7 +93,7 @@ Upon visiting the page in Firefox, a message indicating the start of the challen
 
 
 - **Findings:** This revealed useful hints that guided further exploitation.
-- **Significance:** Significance: Exposes author hints embedded in the HTML source that guide further enumeration instead of guessing paths randomly.
+- **Significance:** Exposes author hints embedded in the HTML source that guide further enumeration instead of guessing paths randomly.
 
 ---
 
@@ -104,7 +104,7 @@ Upon visiting the page in Firefox, a message indicating the start of the challen
 <img width="910" height="862" alt="Screenshot 2026-11-04 124153" src="https://github.com/user-attachments/assets/81cae811-bc2c-4d99-b7b1-d07ec2e87be0" />
 
 - **Findings:** This page provided additional context for the challenge.
-- **Significance:** Significance: Connects the web clues directly to FTP enumeration and credential discovery on the target host.
+- **Significance:** Connects the web clues directly to FTP enumeration and credential discovery on the target host.
 
 ---
 
